@@ -2,11 +2,10 @@
 
 # Simplay Player
 
-![Python requirement](https://img.shields.io/badge/python-≥3.8-brightgreen?logo=python)
+![Python requirement](https://img.shields.io/badge/python-≥3.10-brightgreen?logo=python)
 ![GitHub repo size](https://img.shields.io/github/repo-size/WhatDamon/Simplay-Player)
 ![GitHub repo license](https://img.shields.io/github/license/WhatDamon/Simplay-Player)
-![GitHub Action #1](https://github.com/WhatDamon/Simplay-Player/actions/workflows/build.yml/badge.svg)
-![GitHub Action #2](https://github.com/WhatDamon/Simplay-Player/actions/workflows/buildwin.yml/badge.svg)
+![Python checks](https://github.com/WhatDamon/Simplay-Player/actions/workflows/build.yml/badge.svg)
 ![GitHub Release](https://img.shields.io/github/v/release/WhatDamon/Simplay-Player)
 ![GitHub Downloads](https://img.shields.io/github/downloads/WhatDamon/Simplay-Player/total)
 ![GitHub Issues](https://img.shields.io/github/issues/WhatDamon/Simplay-Player)
@@ -29,12 +28,12 @@
 
 ## 使用前须知
 
-对于 __Linux__ 用户, 使用前需要确保安装了 `zenity`, `libmpv` 等软件包
+对于 __Linux__ 用户，文件选择需要 `zenity`，音频播放需要 GStreamer 及相应格式插件；完整 Flet 客户端还可能需要 `libmpv` 等系统库。项目显式选择 `full` 桌面客户端，避免默认轻量客户端缺少音频扩展。
 
 如 __Ubuntu__ 或者 __Debian__ 用户再使用软件前执行...
 
 ~~~Bash
-sudo apt-get install libmpv-dev zenity
+sudo apt-get install libmpv-dev zenity libgstreamer1.0-0 libgstreamer-plugins-base1.0-0 gstreamer1.0-plugins-good
 ~~~
 
 __Arch__ 则通过 `pacman` 或者 AUR 安装依赖, __RHEL__ 则用 `dnf` 或 `yum` (说真的也没必要教了把...)
@@ -45,28 +44,39 @@ __Windows__、__macOS__  暂无额外需求。
 
 __Python 3.10 及更高版本__, 推荐 3.12 及更高版本以保障其正常运行
 
-需要 __[Flet](https://flet.dev) 0.28.0 及更高版本__
+当前适配并锁定 __Flet / flet-audio 1.0.5__。两个包需要保持相同版本。
 
 开发使用前 __多数情况__ 需要先执行...
 
 ~~~Bash
 poetry install
+poetry run python scripts/build_native_client.py
 ~~~
 
-这需要您提前安装 `Poetry`!
+这需要提前安装 `Poetry`、Flutter 3.44.9 和目标平台的桌面编译工具。
+新环境先构建一次，原生补丁改变后重新构建；普通 Python 修改无须重新编译。
+
+启动桌面播放器：
+
+```bash
+poetry run python player.py
+```
+
+构建后，开发热重载也可以使用 `poetry run flet run player.py --assets asset`。
+依赖从 PyPI 解析；如需镜像，可自行配置 Poetry 源。
 
 而 __Windows__ 则可以额外安装 `Windows-Toasts`, 此库只能在 Windows 下生效
 
 如果希望开发 WinRT 相关内容 (如 [SMTC](https://learn.microsoft.com/zh-cn/uwp/api/windows.media.systemmediatransportcontrols)), 你可以再安装 `winsdk`!
 
-此外, 该软件 __不能在含有 CJK 文本 (即中文、日语、韩文) 的路径下正常开发与运行__!
+本地音频及歌词已加入中文路径验证；不同系统的解码格式支持仍取决于原生音频后端。
 
 ## TODO
 
 - [x] 基本逻辑
 - [x] 吐司通知 (Windows 独占性功能, 其它系统使用 `SnackBar` 替代)
 - [x] 快进与倍速播放
-- [x] ~~GitHub Actions 自动测试编译工作流 (使用 __Nuitka__ 实现, 详见[本项目 Actions](https://github.com/WhatDamon/Simplay-Player/actions))~~ (由于工具链的改变, 目前的工作流无效, 我们计划在修复完所有问题后再解决这个问题)
+- [x] GitHub Actions 锁定依赖的跨平台 Python 回归检查（发布打包待验证）
 - [x] 多语言支持 (基本, 目前只有美式英语 `en_US` 和简体中文 `zh_CN`, 若要贡献翻译请查看 [Wiki](https://github.com/WhatDamon/Simplay-Player/wiki/%E8%BD%AF%E4%BB%B6%E7%BF%BB%E8%AF%91))
 - [x] 日志输出 (注: 会产生大量日志信息保存在本地, 提交 issue 请附带该文件)
 - [x] 循环播放
