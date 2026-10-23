@@ -1,55 +1,39 @@
-# This is a workflow for building the kasa_cli executable on all three major platforms.
+name: Python checks
 
-name: Build for *nix
-
-# Controls when the workflow will run
 on:
-  # Triggers the workflow on push or pull request events but only for the "main" branch
   push:
-    branches: ["main"]
-
-  # Allows you to run this workflow manually from the Actions tab
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  build:
+  check:
     strategy:
+      fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest]
-
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ['3.12']
+        include:
+          - os: ubuntu-latest
+            python: '3.10'
+          - os: ubuntu-latest
+            python: '3.14'
     runs-on: ${{ matrix.os }}
-
     steps:
-      - name: Check-out repository
-        uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.11' # Version range or exact version of a Python version to use, using SemVer's version range syntax
-          architecture: 'x64' # optional x64 or x86. Defaults to x64 if not specified
-          cache: 'pip'
-          cache-dependency-path: |
-            **/requirements.txt
-
-      - name: Install Dependencies
-        run: |
-          pip install -r requirements.txt
-
-      - name: Build Executable
-        uses: Nuitka/Nuitka-Action@main
-        with:
-          nuitka-version: main
-          script-name: player.py
-          onefile: true
-          standalone: true
-          disable-console: true
-          macos-create-app-bundle: true
-
-      - name: Upload Artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ runner.os }} Build
-          path: |
-            build/*.bin
-            build/*.app/**/*
+          python-version: ${{ matrix.python }}
+      - name: Install Poetry
+        run: python -m pip install poetry
+      - name: Install locked dependencies
+        run: poetry install --no-interaction
+      - name: Validate dependency lock
+        run: poetry check --lock
+      - name: Run regressions without a desktop client
+        run: poetry run python -m unittest discover -s tests -v
+      - name: Compile Python sources
+        run: poetry run python -m compileall -q player.py lib pages i18n scripts tests
