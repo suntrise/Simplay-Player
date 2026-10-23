@@ -161,3 +161,7 @@ cython_debug/
 config.json
 .VSCodeCounter/
 .DS_Store
+
+# Local runtime diagnostics and recovered configurations
+*.log.[0-9]*
+config.json.*

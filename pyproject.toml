@@ -2,33 +2,31 @@
 name = "simplay-player"
 version = "1.0.0"
 description = ""
-license = {text = "MIT"}
+license = "MIT"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-    "flet >=0.80.0",
-    "flet-audio >=0.80.0",
-    "tinytag >=2.1.2"
+    "flet[desktop,cli]==1.0.5",
+    "flet-audio==1.0.5",
+    "tinytag>=2.3.2,<3",
+    "requests>=2.34.2,<3"
 ]
 
 [tool.flet]
 app.module = "player"
-app.path = "." 
+app.path = "."
+desktop_flavor = "full"
 
-[tool.flet.flutter.dependencies]
-flet_audio = "0.80.0" 
+[tool.flet.compile]
+app = true
+packages = true
 
-compile.app = true
-compile.packages = true
-compile.cleanup = true
+[tool.flet.cleanup]
+app = true
+packages = true
 
 [tool.poetry]
 package-mode = false
-
-[[tool.poetry.source]]
-name = "mirrors"
-url = "https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple/"
-priority = "primary"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]

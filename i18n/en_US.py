@@ -70,6 +70,7 @@ tooltips = {
     "alwaysOnTop": "Always on Top",
     "cancelAlwaysOnTop": "Untop",
     "hideMenuBar": "Hide Menu Bar (Ctrl-H)",
+    "showMenuBar": "Show Menu Bar (Ctrl-H)",
     "audioPosition": "Audio Position",
     "skipPrevious": "Skip Previous",
     "playOrPause": "Play/Pause",
@@ -99,7 +100,10 @@ dialog = {
     "update": "Update",
     "cancel": "Cancel",
     "ok": "OK",
-    "githubRepo": "GitHub Repo"
+    "githubRepo": "GitHub Repo",
+    "noAudioFiles": "No supported audio files found in this folder.",
+    "audioLoadError": "Unable to open this audio file.",
+    "onlineLoadError": "Unable to fetch the song. Check your connection and music API."
 }
 
 update = {

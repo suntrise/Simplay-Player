@@ -1,5 +1,5 @@
 import locale
-from lib import log_init
+from lib import log_init, cfg
 
 log_init.logging.info("Basic libs imported at lang.py")
 
@@ -7,7 +7,7 @@ from i18n import en_US, zh_CN
 
 log_init.logging.info("Imported language files")
 
-langCode = locale.getlocale()[0] # DeprecationWarning: 'locale.getdefaultlocale' is deprecated and slated for removal in Python 3.15. Use setlocale(), getencoding() and getlocale() instead.
+langCode = locale.getlocale()[0] or "en_US"
 
 log_init.logging.info("Get default locale: " + langCode)
 
@@ -21,9 +21,13 @@ dialog = {}
 update = {}
 sets = {}
 
-def loadLang(): 
-    global langCode, langInfo, infomation, menuBar, mainMenu, tooltips, songList, dialog, update, sets
-    if 'zh_CN' in langCode:
+
+def loadLang():
+    global langInfo, infomation, menuBar, mainMenu, tooltips
+    global songList, dialog, update, sets
+    selected = (cfg.cfgData or {}).get("language", "sys")
+    code = langCode if selected == "sys" else selected
+    if code.startswith("zh"):
         langInfo = zh_CN.langInfo
         infomation = zh_CN.infomation
         menuBar = zh_CN.menuBar

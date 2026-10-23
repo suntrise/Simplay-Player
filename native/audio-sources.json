@@ -1,0 +1,6 @@
+{
+  "lib/flet_audio.dart": "26c1c45bd1a273fd35d6384aa679f6efca62d648968e9f605237cd179ad6997b",
+  "lib/src/extension.dart": "a2423e6f1c12501f45c2027b4e68a21dc139ca2e73eba629d6b8bef95d70567c",
+  "lib/src/audio.dart": "9ee1aa381074d6933b71f61790a672795000aefe674af9f459d00ebd92025d4b",
+  "lib/src/utils/audio.dart": "4696dfef1264341df1b70adf997aeed6dda4dff4e03c49e1dd6b3a8bfd89d044"
+}

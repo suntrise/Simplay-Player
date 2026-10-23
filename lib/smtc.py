@@ -1,21 +1,6 @@
-import winsdk.windows.media as media
-import winsdk.windows.media.playback as playBack
+"""Reserved for future Windows SMTC integration.
 
-# https://learn.microsoft.com/zh-cn/windows/uwp/audio-video-camera/integrate-with-systemmediatransportcontrols
-props = playBack.MediaItemDisplayProperties
-props.type = media.MediaPlaybackType.MUSIC
-props.music_properties.title = "Song title"
-props.music_properties.artist = "Song artist"
-props.music_properties.genres.append("Polka")
-playBack.MediaPlaybackItem.apply_display_properties(props)
-
-# https://learn.microsoft.com/zh-cn/windows/uwp/audio-video-camera/system-media-transport-controls
-
-smtc = media.SystemMediaTransportControls
-smtc.is_enabled = True
-
-if smtc.is_enabled == True:
-    pass
-    
-
-# 有点没头绪怎么处理
+The previous import-time WinRT prototype did not register a player or transport
+callbacks and could fail just by importing this module. No runtime integration
+is advertised until an implementation with an explicit lifecycle is available.
+"""

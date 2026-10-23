@@ -1,0 +1,2 @@
+# Unified patch context uses a single space for an empty context line.
+native/patches/*.patch -whitespace

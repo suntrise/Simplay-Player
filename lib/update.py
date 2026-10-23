@@ -1,82 +1,56 @@
+"""Release lookup; called in a worker thread so network I/O cannot freeze Flet."""
+
 import requests
-from lib import log_init, platform_check
-log_init.logging.info("Basic libs imported at update.py")
 
 from i18n import lang
+from lib import log_init, platform_check
 
-log_init.logging.info("Languages imported at update.py")
 
-# 全局化变量
-api = None
-allInfo = None
-latestVer = None
-
-# API更新
 def updateApi():
-    # API定义
-    global api
-    if lang.langInfo["useKKGithub"] == True: 
-        api = requests.get("https://api.kkgithub.com/repos/WhatDamon/Simplay-Player/releases", timeout = 10, verify = False) # SSL禁用
-        log_init.logging.info("Using KKGitHub mirror")
-    else:
-        api = requests.get("https://api.github.com/repos/WhatDamon/Simplay-Player/releases", timeout = 10, verify = False) # SSL禁用
-        log_init.logging.info("Using official source")
-    log_init.logging.info("API Update")
-    global allInfo
-    allInfo = api.json() # 获取Json
-    log_init.logging.info("API infomation get")
+    host = "api.kkgithub.com" if lang.langInfo["useKKGithub"] else "api.github.com"
+    api = requests.get(
+        f"https://{host}/repos/WhatDamon/Simplay-Player/releases", timeout=10
+    )
+    api.raise_for_status()
+    allInfo = api.json()
+    if not isinstance(allInfo, list) or not allInfo:
+        raise ValueError("No releases returned by the update server")
+    return allInfo
 
-# 版本检查
+
 def versionCheck(ver):
-    updateApi()
-    global latestVer
-    latestVer = allInfo[0]['tag_name'] # 获取最新版本
-    log_init.logging.info("Versions in the server: " + latestVer)
-    log_init.logging.info("Comparing versions...")
-    if "v" + ver == latestVer:
-        return False
-    else:
-        return True
+    latest = updateApi()[0]["tag_name"]
+    return ver.removeprefix("v") != latest.removeprefix("v")
 
-# 更新程序
+
 def update(ver):
-    # 主体
-    updateApi()
-    log_init.logging.info("Testing...")
     try:
-        response = api.text # 用于是否可以连接
-        if versionCheck(ver) == False:
-            log_init.logging.info("You are using the latest version")
+        release = updateApi()[0]
+        latestVer = release["tag_name"]
+        if ver.removeprefix("v") == latestVer.removeprefix("v"):
             return "NUL"
-        else:
-            log_init.logging.info("Getting the change log...")
-            detail = allInfo[0]['body'] # 获取更新日志
-            log_init.logging.info("Checking if it is a pre-release version...")
-            prerelease = allInfo[0]['prerelease'] # 获取是否为预览版本
-            prereleaseContent = ""
-            if prerelease == "false":
-                prereleaseContent = lang.update["attention"] # 内容添加
-                log_init.logging.info(latestVer + "is a pre-release version")
-            scContent = ""
-            if platform_check.currentOS == "darwin":
-                scContent = lang.update["darwinCompatibility"] # 内容添加
-            if platform_check.currentOS == "linux":
-                scContent = lang.update["linuxCompatibility"] # 内容添加
-            updContent = lang.update["contentCurrentVer"] + "v" + ver + lang.update["contentLatestVer"] + latestVer + lang.update["contentMore"] + detail  + prereleaseContent + scContent # 弹窗内容
-            return updContent
-    except requests.exceptions.RequestException as e:
-        log_init.logging.error("Check for update failure")
+        content = (
+            lang.update["contentCurrentVer"]
+            + "v"
+            + ver
+            + lang.update["contentLatestVer"]
+            + latestVer
+            + lang.update["contentMore"]
+            + (release.get("body") or "")
+        )
+        if release.get("prerelease"):
+            content += lang.update["attention"]
+        if platform_check.currentOS in ("darwin", "linux"):
+            content += lang.update[platform_check.currentOS + "Compatibility"]
+        return content
+    except (requests.RequestException, ValueError, KeyError, TypeError):
+        log_init.logging.exception("Check for update failed")
         return "ERR"
 
-# 获取下载链接  
+
 def get_link():
-    log_init.logging.info("Getting the download link...")
     if platform_check.currentOS == "windows":
-        downloadUrl = "https://github.com/WhatDamon/Simplay-Player/releases"
-    elif platform_check.currentOS == "darwin" or platform_check.currentOS == "linux":
-        downloadUrl = "https://github.com/WhatDamon/Simplay-Player/actions"
-    else:
-        downloadUrl = allInfo[0]['tarball_url']
-        log_init.logging.info("Set tarball as download url")
-    log_init.logging.info("Link: " + downloadUrl)
-    return downloadUrl
+        return "https://github.com/WhatDamon/Simplay-Player/releases"
+    if platform_check.currentOS in ("darwin", "linux"):
+        return "https://github.com/WhatDamon/Simplay-Player/actions"
+    return "https://github.com/WhatDamon/Simplay-Player/releases"

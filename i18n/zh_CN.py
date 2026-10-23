@@ -70,6 +70,7 @@ tooltips = {
     "alwaysOnTop": "置顶",
     "cancelAlwaysOnTop": "取消置顶",
     "hideMenuBar": "隐藏顶栏 (Ctrl+H)",
+    "showMenuBar": "显示菜单栏（Ctrl-H）",
     "audioPosition": "歌曲进度",
     "skipPrevious": "上一首",
     "playOrPause": "播放/暂停",
@@ -99,7 +100,10 @@ dialog = {
     "update": "更新",
     "cancel": "取消",
     "ok": "确定",
-    "githubRepo": "GitHub 仓库"
+    "githubRepo": "GitHub 仓库",
+    "noAudioFiles": "所选文件夹中没有支持的音频文件。",
+    "audioLoadError": "无法打开此音频文件。",
+    "onlineLoadError": "获取歌曲失败，请检查网络连接和音乐 API 设置。"
 }
 
 update = {
